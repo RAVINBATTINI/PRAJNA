@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PRAJNA</title>
+<style>
+:root{color-scheme:dark;--bg:#04040c;--panel:#0b0b16;--line:#20202f;--text:#e8e8f2;--dim:#9a9ab0}
+*{box-sizing:border-box}
+body{margin:0;height:100dvh;display:flex;background:var(--bg);color:var(--text);font:15px system-ui,sans-serif}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+button{cursor:pointer}
+aside{width:260px;flex-shrink:0;display:flex;flex-direction:column;gap:8px;padding:14px;border-right:1px solid var(--line);background:var(--bg)}
+#list{flex:1;overflow-y:auto}
+.item{display:flex;gap:4px;margin-bottom:4px}
+.item button{padding:6px 8px;border-color:transparent;background:none}
+.item .name{flex:1;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.item.active{border-radius:20px;background:linear-gradient(90deg,#12121c 60%,#55556a)}
+main{flex:1;min-width:0;display:flex;flex-direction:column;padding:12px;background:radial-gradient(ellipse at top,#1c1c28,transparent 60%)}
+header{display:flex;gap:8px;align-items:center}
+header b{flex:1;letter-spacing:2px}
+#chat{flex:1;overflow-y:auto;width:100%;max-width:760px;margin:0 auto;padding:12px 0}
+#hello{text-align:center;margin-top:12vh}
+.moon{width:90px;height:90px;margin:0 auto 20px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#e8e8f2,#34344a 30%,#05050a 70%);box-shadow:0 0 50px #8888aa40}
+.msg{width:fit-content;max-width:85%;margin:10px 0;padding:10px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);border:1px solid var(--line)}
+.user{margin-left:auto;background:#24243a}
+.msg button{display:block;margin-top:8px;font-size:13px}
+#composer{width:100%;max-width:760px;margin:0 auto;padding:10px;border:1px solid var(--line);border-radius:20px;background:var(--panel)}
+textarea{width:100%;border:0;resize:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+#send{margin-left:auto;background:#e8e8f2;color:#04040c}
+#menu{display:none}
+@media(max-width:700px){
+  aside{position:fixed;inset:0 auto 0 0;z-index:2;transform:translateX(-100%);transition:transform .2s}
+  aside.open{transform:none}
+  #menu{display:block}
+}
+</style>
+</head>
+<body>
+<aside id="side">
+  <button id="new">＋ New chat</button>
+  <input id="search" placeholder="Search chats">
+  <div id="list"></div>
+  <label>Voice language
+    <select id="lang">
+      <option value="en-IN">English</option><option value="hi-IN">Hindi</option>
+      <option value="te-IN">Telugu</option><option value="ta-IN">Tamil</option>
+      <option value="kn-IN">Kannada</option><option value="ml-IN">Malayalam</option>
+    </select>
+  </label>
+  <button id="login">Log in (coming soon)</button>
+</aside>
+
+<main>
+  <header>
+    <button id="menu" aria-label="Menu">☰</button>
+    <b>PRAJNA</b>
+    <select id="mode"><option>Summary</option><option>Deep analysis</option></select>
+  </header>
+  <div id="chat"></div>
+  <div id="composer">
+    <textarea id="input" rows="2" placeholder="Paste code or ask anything"></textarea>
+    <div class="tools">
+      <button id="attach">📎 Attach</button>
+      <button id="mic">🎤 Speak</button>
+      <button id="send">Send</button>
+    </div>
+    <small id="files"></small>
+    <input id="file" type="file" hidden multiple accept="image/*,video/*,.py,.js,.html,.css,.java,.c,.cpp,.txt">
+  </div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+let chats = [], current;
+
+// Chats stay only until you refresh. Supabase will save them later.
+function newChat() {
+  current = { title: "New chat", messages: [], pinned: false };
+  chats.unshift(current);
+  draw();
+}
+
+function button(label, action, title) {
+  const b = document.createElement("button");
+  b.textContent = label;
+  b.title = title || label;
+  b.onclick = action;
+  return b;
+}
+
+function draw() {
+  // Sidebar: pinned chats first, filtered by the search box
+  $("list").replaceChildren();
+  const q = $("search").value.toLowerCase();
+  [...chats].sort((a, b) => b.pinned - a.pinned)
+    .filter(c => c.title.toLowerCase().includes(q))
+    .forEach(c => {
+      const row = document.createElement("div");
+      row.className = "item" + (c === current ? " active" : "");
+      const name = button((c.pinned ? "📌 " : "") + c.title, () => { current = c; $("side").classList.remove("open"); draw(); });
+      name.className = "name";
+      row.append(name,
+        button("📌", () => { c.pinned = !c.pinned; draw(); }, "Pin"),
+        button("✏️", () => { c.title = prompt("New name", c.title) || c.title; draw(); }, "Rename"),
+        button("🗑️", () => {
+          if (!confirm("Delete this chat?")) return;
+          chats = chats.filter(x => x !== c);
+          if (c !== current) draw();
+          else if (chats.length) { current = chats[0]; draw(); }
+          else newChat();
+        }, "Delete"));
+      $("list").append(row);
+    });
+
+  // Chat area
+  $("chat").replaceChildren();
+  if (!current.messages.length) {
+    $("chat").innerHTML = '<div id="hello"><div class="moon"></div><h2>Let’s get started.<br>What shall I explain?</h2></div>';
+  }
+  current.messages.forEach(m => {
+    const div = document.createElement("div");
+    div.className = "msg " + m.who;
+    div.textContent = m.text;
+    if (m.who === "bot") div.append(button("🔊 Read aloud", () => speak(m.text)));
+    $("chat").append(div);
+  });
+  $("chat").scrollTop = $("chat").scrollHeight;
+}
+
+function speak(text) {
+  speechSynthesis.cancel();
+  const voice = new SpeechSynthesisUtterance(text);
+  voice.lang = $("lang").value;
+  speechSynthesis.speak(voice);
+}
+
+let busy = false;
+
+async function send() {
+  const text = $("input").value.trim();
+  const files = [...$("file").files];
+  if (busy || (!text && !files.length)) return;
+  busy = true;
+  const chat = current;
+  const names = files.map(f => f.name).join(", ");
+  const data = new FormData();
+  data.append("message", text);
+  data.append("mode", $("mode").value);
+  data.append("history", JSON.stringify(chat.messages));
+  files.forEach(f => data.append("files", f));
+
+  if (!chat.messages.length) chat.title = (text || names).slice(0, 30);
+  chat.messages.push({ who: "user", text: text + (names ? "\n📎 " + names : "") });
+  const answer = { who: "bot", text: "Thinking…" };
+  chat.messages.push(answer);
+  $("input").value = $("file").value = $("files").textContent = "";
+  draw();
+
+  try {
+    const response = await fetch("/chat", { method: "POST", body: data });
+    answer.text = response.status === 413 ? "That file is too big. Try a smaller one." : (await response.json()).reply;
+  } catch (error) {
+    answer.text = "Could not reach the back end. Is app.py running?";
+  }
+  busy = false;
+  draw();
+}
+
+// Voice typing (works only in some browsers, such as Chrome)
+$("mic").onclick = () => {
+  const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Recognition) return alert("Voice typing is not supported in this browser.");
+  const rec = new Recognition();
+  rec.lang = $("lang").value;
+  rec.onresult = e => $("input").value += e.results[0][0].transcript + " ";
+  rec.onend = () => $("mic").textContent = "🎤 Speak";
+  rec.onerror = e => alert("Voice error: " + e.error);
+  $("mic").textContent = "Listening…";
+  rec.start();
+};
+
+$("attach").onclick = () => $("file").click();
+$("file").onchange = () => $("files").textContent = [...$("file").files].map(f => f.name).join(", ");
+$("send").onclick = send;
+$("input").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } };
+$("new").onclick = () => { newChat(); $("side").classList.remove("open"); };
+$("search").oninput = draw;
+$("menu").onclick = e => { e.stopPropagation(); $("side").classList.toggle("open"); };
+document.querySelector("main").onclick = () => $("side").classList.remove("open");
+newChat();
+</script>
+</body>
+</html>
