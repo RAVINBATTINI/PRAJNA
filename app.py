@@ -5,6 +5,22 @@ from dotenv import load_dotenv
 from flask import Flask, Response, jsonify, request, send_file, stream_with_context
 
 load_dotenv()
+# Fallback settings. Environment variables (for example on Render) override these.
+# WARNING: these are secret keys. Keep this repository PRIVATE.
+for _name, _value in {
+    "GEMINI_API_KEY": "AQ.Ab8RN6Isbj7bHCTZPUwungKKwT6gz-aokrVBiK6wzUqi2-WhZw",
+    "XAI_API_KEY": "xai-cMB59UhSJxKXjLXBQmUf2lickKOh8MaRFu89vxAfcQPNDTahqNBXpUIAo0ynstn57PckhjnlufJQvnXq",
+    "XAI_MODEL": "grok-4.7",
+    "OPENROUTER_API_KEY": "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",
+    "OPENROUTER_MODEL": "openrouter/free",
+    "NVIDIA_API_KEY": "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",
+    "NVIDIA_MODEL": "nvidia/nemotron-3-ultra-550b-a55b",
+    "MISTRAL_API_KEY": "mstrl_3w1hM5P3X64FssSGFmDv3es4wXZzcAHD_2sKFuQ",
+    "MISTRAL_MODEL": "mistral-small-latest",
+    "SUPABASE_URL": "https://smajqwwuhebbxgzmozrf.supabase.co",
+    "SUPABASE_ANON_KEY": "sb_publishable_2YDQSD2S0BFe4zYURn2vwQ_N5T6z1_l",
+}.items():
+    os.environ.setdefault(_name, _value)
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 log = logging.getLogger("prajna")
 
@@ -22,8 +38,10 @@ OPENAI_STYLE = {
                 "MISTRAL_API_KEY", "MISTRAL_MODEL", None),
     "nvidia": ("https://integrate.api.nvidia.com/v1/chat/completions",
                "NVIDIA_API_KEY", "NVIDIA_MODEL", None),
+    "xai": ("https://api.x.ai/v1/chat/completions",
+            "XAI_API_KEY", "XAI_MODEL", None),
 }
-DEFAULT_ORDER = "gemini,groq,openrouter,mistral,nvidia,anthropic"
+DEFAULT_ORDER = "gemini,groq,openrouter,mistral,nvidia,xai,anthropic"
 
 app = Flask(__name__)
 app.config["MAX_CONTENT_LENGTH"] = 14 * 1024 * 1024
