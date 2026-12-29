@@ -2,131 +2,214 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PRAJNA</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>PRAJNA AI</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#04040c;--panel:#0b0b16;--line:#20202f;--text:#e8e8f2;--dim:#9a9ab0}
+:root{color-scheme:dark;--bg:#0c0c0c;--panel:#141414;--raise:#1c1c1c;--line:#2a2a2a;--text:#ecebe7;--dim:#908f8b;--serif:"Cormorant Garamond",Georgia,serif}
 *{box-sizing:border-box}
-body{margin:0;height:100dvh;display:flex;background:var(--bg);color:var(--text);font:15px system-ui,sans-serif}
-button,select,input,textarea{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px 12px}
-button{cursor:pointer}
-aside{width:260px;flex-shrink:0;display:flex;flex-direction:column;gap:8px;padding:14px;border-right:1px solid var(--line);background:var(--bg)}
+[hidden]{display:none!important}
+body{margin:0;height:100dvh;display:flex;overflow:hidden;background:var(--bg);color:var(--text);font:15px/1.6 system-ui,-apple-system,sans-serif}
+button,select,input,textarea{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+button{cursor:pointer}button:hover{background:var(--raise)}button:disabled{opacity:.4}
+select option{background:var(--panel)}
+:focus-visible{outline:2px solid var(--dim);outline-offset:1px}
+.brand{font:600 22px var(--serif);letter-spacing:.14em}
+.primary,.primary:hover{background:var(--text);color:var(--bg);border-color:var(--text)}
+aside{width:264px;flex-shrink:0;display:flex;flex-direction:column;gap:10px;padding:16px 12px;background:var(--panel);border-right:1px solid var(--line)}
 #list{flex:1;overflow-y:auto}
-.item{display:flex;gap:4px;margin-bottom:4px}
-.item button{padding:6px 8px;border-color:transparent;background:none}
-.item .name{flex:1;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.item.active{border-radius:20px;background:linear-gradient(90deg,#12121c 60%,#55556a)}
-main{flex:1;min-width:0;display:flex;flex-direction:column;padding:12px;background:radial-gradient(ellipse at top,#1c1c28,transparent 60%)}
-header{display:flex;gap:8px;align-items:center}
-header b{flex:1;letter-spacing:2px}
-#chat{flex:1;overflow-y:auto;width:100%;max-width:760px;margin:0 auto;padding:12px 0}
-#hello{text-align:center;margin-top:12vh}
-.moon{width:90px;height:90px;margin:0 auto 20px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#e8e8f2,#34344a 30%,#05050a 70%);box-shadow:0 0 50px #8888aa40}
-.msg{width:fit-content;max-width:85%;margin:10px 0;padding:10px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--panel);border:1px solid var(--line)}
-.user{margin-left:auto;background:#24243a}
-.msg button{display:block;margin-top:8px;font-size:13px}
-#composer{width:100%;max-width:760px;margin:0 auto;padding:10px;border:1px solid var(--line);border-radius:20px;background:var(--panel)}
-textarea{width:100%;border:0;resize:none}
-.tools{display:flex;flex-wrap:wrap;gap:8px}
-#send{margin-left:auto;background:#e8e8f2;color:#04040c}
+.group{margin:14px 8px 4px;font-size:12px;color:var(--dim)}
+.item{display:flex;border-radius:8px}
+.item:hover,.item.active{background:var(--raise)}
+.item button{border:0;padding:6px}
+.item .name{flex:1;min-width:0;text-align:left;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.item .act{opacity:0}.item:hover .act,.item:focus-within .act{opacity:1}
+#account,small{color:var(--dim);font-size:13px;overflow-wrap:anywhere}
+main{flex:1;min-width:0;display:flex;flex-direction:column;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+header{display:flex;gap:10px;align-items:center}header .brand{flex:1}
+#banner{text-align:center;color:var(--dim);font-size:13px;padding:6px}
+#chat{flex:1;overflow-y:auto;width:100%;max-width:760px;margin:0 auto;padding:16px 0}
+#hello{text-align:center;margin-top:16vh}#hello h1{font:500 34px/1.25 var(--serif);margin:0 0 8px}
+.msg{margin:0 0 22px;overflow-wrap:anywhere}
+.text{white-space:pre-wrap}
+.msg.user{width:fit-content;max-width:85%;margin-left:auto;padding:8px 14px;background:var(--raise);border-radius:12px}
+.msg pre{margin:8px 0;padding:12px;overflow-x:auto;white-space:pre;background:#080808;border:1px solid var(--line);border-radius:8px;font:13px/1.5 ui-monospace,monospace}
+.actions{display:flex;gap:4px;margin-top:6px}.actions button,pre+button{font-size:12px;color:var(--dim);border:0;padding:4px 8px}
+.error{color:#d99a94}
+#composer{width:100%;max-width:760px;margin:0 auto;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px}
+textarea{width:100%;border:0!important;resize:none;outline:none;font-size:16px!important}
+.tools{display:flex;flex-wrap:wrap;gap:8px}#send{margin-left:auto}
+dialog{width:min(360px,92vw);background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:14px;padding:24px;text-align:center}
+dialog::backdrop{background:#000c}
+dialog button,dialog input{width:100%;margin-top:10px;padding:10px;font-size:16px}
 #menu{display:none}
-@media(max-width:700px){
+@media(max-width:760px){
   aside{position:fixed;inset:0 auto 0 0;z-index:2;transform:translateX(-100%);transition:transform .2s}
-  aside.open{transform:none}
-  #menu{display:block}
+  aside.open{transform:none}#menu{display:block}.item .act{opacity:1}
 }
 </style>
 </head>
 <body>
 <aside id="side">
+  <div class="brand">PRAJNA AI</div>
   <button id="new">＋ New chat</button>
-  <input id="search" placeholder="Search chats">
+  <input id="search" placeholder="Search chats" aria-label="Search chats">
   <div id="list"></div>
-  <label>Voice language
+  <label><small>Voice language</small>
     <select id="lang">
-      <option value="en-IN">English</option><option value="hi-IN">Hindi</option>
-      <option value="te-IN">Telugu</option><option value="ta-IN">Tamil</option>
-      <option value="kn-IN">Kannada</option><option value="ml-IN">Malayalam</option>
+      <option value="en-IN">English</option><option value="hi-IN">Hindi</option><option value="te-IN">Telugu</option>
+      <option value="ta-IN">Tamil</option><option value="kn-IN">Kannada</option><option value="ml-IN">Malayalam</option>
     </select>
   </label>
-  <button id="login">Log in (coming soon)</button>
+  <div id="account">Guest</div>
+  <button id="login">Sign in</button>
 </aside>
-
 <main>
   <header>
     <button id="menu" aria-label="Menu">☰</button>
-    <b>PRAJNA</b>
-    <select id="mode"><option>Summary</option><option>Deep analysis</option></select>
+    <span class="brand">PRAJNA AI</span>
+    <select id="mode" aria-label="Mode"><option>Summary</option><option>Deep analysis</option></select>
   </header>
+  <div id="banner">You're using PRAJNA as a guest. Your conversation history won't be permanently saved.</div>
   <div id="chat"></div>
   <div id="composer">
     <textarea id="input" rows="2" placeholder="Paste code or ask anything"></textarea>
     <div class="tools">
-      <button id="attach">📎 Attach</button>
-      <button id="mic">🎤 Speak</button>
-      <button id="send">Send</button>
+      <button id="attach">Attach</button><button id="mic">Speak</button><button id="send" class="primary">Send</button>
     </div>
     <small id="files"></small>
     <input id="file" type="file" hidden multiple accept="image/*,video/*,.py,.js,.html,.css,.java,.c,.cpp,.txt">
   </div>
 </main>
+<dialog id="auth">
+  <div class="brand">PRAJNA AI</div>
+  <button id="google" class="primary">Continue with Google</button>
+  <input id="email" type="email" placeholder="Email address" autocomplete="email">
+  <button id="sendOtp">Continue with email</button>
+  <input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="Code from your email" maxlength="10" hidden>
+  <button id="verify" hidden>Verify code</button>
+  <button id="guest">Continue as guest</button>
+  <p><small id="note" role="status"></small></p>
+</dialog>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-let chats = [], current;
+let chats = [], current, db = null, user = null, controller = null;
 
-// Chats stay only until you refresh. Supabase will save them later.
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function button(label, action, title, cls) {
+  const b = el("button", cls, label);
+  b.title = title || label;
+  b.setAttribute("aria-label", b.title);
+  b.onclick = action;
+  return b;
+}
+// Every Supabase call goes through this so failures are never silent
+async function run(query) {
+  const { data, error } = await query;
+  if (error) throw error;
+  return data;
+}
+const warn = text => { $("files").textContent = text; };
+
 function newChat() {
-  current = { title: "New chat", messages: [], pinned: false };
+  if (current && !current.id && !current.messages.length) return draw();
+  current = { id: null, title: "New chat", messages: [], pinned: false, loaded: true, updated: Date.now() };
   chats.unshift(current);
   draw();
 }
 
-function button(label, action, title) {
-  const b = document.createElement("button");
-  b.textContent = label;
-  b.title = title || label;
-  b.onclick = action;
-  return b;
+async function openChat(c) {
+  current = c;
+  $("side").classList.remove("open");
+  draw();
+  if (c.loaded) return;
+  try {
+    const rows = await run(db.from("messages").select("id,role,content").eq("conversation_id", c.id)
+      .order("created_at", { ascending: false }).limit(200));
+    c.messages = rows.reverse().map(r => ({ id: r.id, who: r.role === "user" ? "user" : "bot", text: r.content }));
+    c.loaded = true;
+    draw();
+  } catch (e) { warn("Could not load this chat. Select it to retry."); }
+}
+
+async function change(c, values) {
+  try {
+    if (c.id) await run(values ? db.from("conversations").update(values).eq("id", c.id)
+                               : db.from("conversations").delete().eq("id", c.id));
+  } catch (e) { return warn("Could not update history. Please try again."); }
+  if (values) Object.assign(c, values);
+  else {
+    chats = chats.filter(x => x !== c);
+    if (c === current) { current = null; return newChat(); }
+  }
+  draw();
+}
+
+function drawList() {
+  $("list").replaceChildren();
+  const q = $("search").value.toLowerCase(), today = new Date().toDateString();
+  const group = c => c.pinned ? "Pinned" : new Date(c.updated).toDateString() === today ? "Today" : "Earlier";
+  const found = chats.filter(c => c.title.toLowerCase().includes(q));
+  for (const name of ["Pinned", "Today", "Earlier"]) {
+    const rows = found.filter(c => group(c) === name);
+    if (rows.length) $("list").append(el("div", "group", name));
+    rows.forEach(c => {
+      const row = el("div", "item" + (c === current ? " active" : ""));
+      row.append(button(c.title, () => openChat(c), c.title, "name"),
+        button("📌", () => change(c, { pinned: !c.pinned }), "Pin", "act"),
+        button("✏️", () => { const t = (prompt("New name", c.title) || "").trim(); if (t) change(c, { title: t.slice(0, 120) }); }, "Rename", "act"),
+        button("🗑️", () => { if (confirm("Delete this chat?")) change(c); }, "Delete", "act"));
+      $("list").append(row);
+    });
+  }
+}
+
+// Model text is only ever inserted as text, never as HTML
+function render(box, text) {
+  box.replaceChildren();
+  text.split("```").forEach((part, i) => {
+    if (!part) return;
+    if (i % 2 === 0) return box.append(el("div", "text", part.trim()));
+    const code = part.replace(/^[\w+#-]*\n/, "");
+    box.append(el("pre", "", code), button("Copy code", () => navigator.clipboard.writeText(code)));
+  });
 }
 
 function draw() {
-  // Sidebar: pinned chats first, filtered by the search box
-  $("list").replaceChildren();
-  const q = $("search").value.toLowerCase();
-  [...chats].sort((a, b) => b.pinned - a.pinned)
-    .filter(c => c.title.toLowerCase().includes(q))
-    .forEach(c => {
-      const row = document.createElement("div");
-      row.className = "item" + (c === current ? " active" : "");
-      const name = button((c.pinned ? "📌 " : "") + c.title, () => { current = c; $("side").classList.remove("open"); draw(); });
-      name.className = "name";
-      row.append(name,
-        button("📌", () => { c.pinned = !c.pinned; draw(); }, "Pin"),
-        button("✏️", () => { c.title = prompt("New name", c.title) || c.title; draw(); }, "Rename"),
-        button("🗑️", () => {
-          if (!confirm("Delete this chat?")) return;
-          chats = chats.filter(x => x !== c);
-          if (c !== current) draw();
-          else if (chats.length) { current = chats[0]; draw(); }
-          else newChat();
-        }, "Delete"));
-      $("list").append(row);
-    });
-
-  // Chat area
-  $("chat").replaceChildren();
+  drawList();
+  const box = $("chat");
+  box.replaceChildren();
   if (!current.messages.length) {
-    $("chat").innerHTML = '<div id="hello"><div class="moon"></div><h2>Let’s get started.<br>What shall I explain?</h2></div>';
+    const hello = el("div");
+    hello.id = "hello";
+    hello.append(el("h1", "", current.loaded ? "What would you like to understand?" : "Loading…"),
+      el("small", "", "Ask a question, paste code or attach a file."));
+    box.append(hello);
   }
-  current.messages.forEach(m => {
-    const div = document.createElement("div");
-    div.className = "msg " + m.who;
-    div.textContent = m.text;
-    if (m.who === "bot") div.append(button("🔊 Read aloud", () => speak(m.text)));
-    $("chat").append(div);
+  current.messages.forEach((m, i) => {
+    const div = el("div", "msg " + m.who), body = el("div", m.failed ? "error" : "");
+    if (m.pending) body.append(el("div", "text", m.text));
+    else render(body, m.text);
+    m.node = body;
+    div.append(body);
+    if (m.who === "bot" && !m.pending) {
+      const bar = el("div", "actions");
+      bar.append(button("Copy", () => navigator.clipboard.writeText(m.text)), button("Read aloud", () => speak(m.text)));
+      const q = current.messages[i - 1];
+      if (i === current.messages.length - 1 && q && (q.files || !q.text.includes("\n📎 ")))
+        bar.append(button("Regenerate", regenerate));
+      div.append(bar);
+    }
+    box.append(div);
   });
-  $("chat").scrollTop = $("chat").scrollHeight;
+  box.scrollTop = box.scrollHeight;
 }
 
 function speak(text) {
@@ -136,60 +219,180 @@ function speak(text) {
   speechSynthesis.speak(voice);
 }
 
-let busy = false;
-
-async function send() {
-  const text = $("input").value.trim();
-  const files = [...$("file").files];
-  if (busy || (!text && !files.length)) return;
-  busy = true;
-  const chat = current;
-  const names = files.map(f => f.name).join(", ");
-  const data = new FormData();
-  data.append("message", text);
-  data.append("mode", $("mode").value);
-  data.append("history", JSON.stringify(chat.messages));
-  files.forEach(f => data.append("files", f));
-
-  if (!chat.messages.length) chat.title = (text || names).slice(0, 30);
-  chat.messages.push({ who: "user", text: text + (names ? "\n📎 " + names : "") });
-  const answer = { who: "bot", text: "Thinking…" };
-  chat.messages.push(answer);
-  $("input").value = $("file").value = $("files").textContent = "";
-  draw();
-
-  try {
-    const response = await fetch("/chat", { method: "POST", body: data });
-    answer.text = response.status === 413 ? "That file is too big. Try a smaller one." : (await response.json()).reply;
-  } catch (error) {
-    answer.text = "Could not reach the back end. Is app.py running?";
-  }
-  busy = false;
-  draw();
+async function regenerate() {
+  if (controller) return;
+  const chat = current, [question, old] = chat.messages.slice(-2);
+  try { if (old.id) await run(db.from("messages").delete().eq("id", old.id)); }
+  catch (e) { return warn("Could not regenerate. Please try again."); }
+  chat.messages.pop();
+  generate(chat, question);
 }
 
-// Voice typing (works only in some browsers, such as Chrome)
+function send() {
+  const text = $("input").value.trim(), files = [...$("file").files];
+  if (controller || !current.loaded || (!text && !files.length)) return;
+  const names = files.map(f => f.name).join(", ");
+  const question = { who: "user", text: text + (names ? "\n📎 " + names : ""), prompt: text, files: files.length ? files : null };
+  if (!current.messages.length) current.title = (text || names).replace(/\s+/g, " ").slice(0, 50);
+  current.messages.push(question);
+  $("input").value = $("file").value = "";
+  warn("");
+  generate(current, question);
+}
+
+async function save(chat, m) {
+  if (!chat.id) chat.id = (await run(db.from("conversations").insert({ title: chat.title, pinned: chat.pinned }).select("id").single())).id;
+  m.id = (await run(db.from("messages").insert({ conversation_id: chat.id, role: m.who === "user" ? "user" : "assistant",
+    content: m.text, model: m.model || null }).select("id").single())).id;
+}
+
+async function generate(chat, question) {
+  const owner = user && user.id;
+  const answer = { who: "bot", text: "Thinking…", pending: true };
+  const history = chat.messages.slice(0, -1).filter(m => !m.failed).slice(-10).map(m => ({ who: m.who, text: m.text.slice(-4000) }));
+  chat.messages.push(answer);
+  chat.updated = Date.now();
+  const abort = controller = new AbortController();
+  let timer, received = "", unsaved = false;
+  const wait = () => { clearTimeout(timer); timer = setTimeout(() => abort.abort("timeout"), 130000); };
+  $("send").textContent = "Stop";
+  draw();
+  // The account may change while we wait; never write one person's chat into another's
+  const same = () => (user && user.id) === owner;
+  try {
+    if (owner && !question.id) await save(chat, question).catch(() => { unsaved = true; });
+    if (abort.signal.aborted || !same()) throw new Error("stopped");
+    const data = new FormData();
+    data.append("message", question.prompt ?? question.text);
+    data.append("mode", $("mode").value);
+    data.append("history", JSON.stringify(history));
+    (question.files || []).forEach(f => data.append("files", f));
+    wait();
+    const response = await fetch("/chat", { method: "POST", body: data, signal: abort.signal });
+    if (!response.ok) {
+      answer.failed = true;
+      answer.text = response.status === 413 ? "That file or message is too big."
+        : (await response.json().catch(() => ({}))).reply || "The server had a problem. Please try again.";
+    } else {
+      answer.model = response.headers.get("X-Model");
+      const reader = response.body.getReader(), decoder = new TextDecoder();
+      let frame = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        wait();
+        received += decoder.decode(value, { stream: true });
+        answer.text = received;
+        frame = frame || requestAnimationFrame(() => {
+          frame = 0;
+          if (!answer.pending || chat !== current) return;
+          const box = $("chat"), atEnd = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+          answer.node.firstChild.textContent = received;
+          if (atEnd) box.scrollTop = box.scrollHeight;
+        });
+      }
+      answer.failed = !received || received.endsWith("[The reply was cut off. Please try again.]");
+      if (owner && same() && !answer.failed && !unsaved) await save(chat, answer).catch(() => { unsaved = true; });
+    }
+  } catch (e) {
+    answer.failed = true;
+    const stopped = abort.signal.aborted && abort.signal.reason !== "timeout";
+    answer.text = (received ? received + "\n\n" : "") + (stopped ? "Stopped. This reply was not saved."
+      : "The connection failed or timed out. Please try again.");
+  }
+  clearTimeout(timer);
+  answer.pending = false;
+  controller = null;
+  $("send").textContent = "Send";
+  if (unsaved) warn("This exchange could not be saved to your history.");
+  if (same()) draw();
+}
+
+// ---- Accounts ----
+async function setUser(next) {
+  if ((next && next.id) === (user && user.id)) return;
+  if (controller) controller.abort();
+  user = next;
+  chats = []; current = null;           // never carry chats across accounts
+  $("input").value = $("file").value = ""; warn("");
+  $("account").textContent = user ? user.email : "Guest";
+  $("login").textContent = user ? "Log out" : "Sign in";
+  $("banner").hidden = !!user;
+  newChat();
+  if (!user) return;
+  $("auth").close();
+  try {
+    const rows = await run(db.from("conversations").select("id,title,pinned,updated_at").order("updated_at", { ascending: false }).limit(100));
+    if (!user || user.id !== next.id) return;
+    chats.push(...rows.map(r => ({ id: r.id, title: r.title, pinned: r.pinned, updated: r.updated_at, messages: [], loaded: false })));
+    draw();
+  } catch (e) { warn("Could not load your history. Reload to retry."); }
+}
+
+async function authStep(action, message) {
+  if (!db) return $("note").textContent = "Sign-in is not available right now. You can continue as guest.";
+  $("note").textContent = "Please wait…";
+  try {
+    const { error } = await action();
+    $("note").textContent = error ? error.message : message;
+    return !error;
+  } catch (e) { $("note").textContent = "Network error. Please try again."; }
+}
+$("google").onclick = () => authStep(() => db.auth.signInWithOAuth({ provider: "google",
+  options: { redirectTo: location.origin + location.pathname, queryParams: { prompt: "select_account" } } }), "Opening Google…");
+$("sendOtp").onclick = async () => {
+  const email = $("email").value.trim();
+  if (!$("email").checkValidity() || !email) return $("note").textContent = "Enter a valid email address.";
+  $("sendOtp").disabled = true;
+  if (await authStep(() => db.auth.signInWithOtp({ email }), "Check your email for the code.")) {
+    $("otp").hidden = $("verify").hidden = false;
+    $("sendOtp").textContent = "Resend code";
+  }
+  setTimeout(() => $("sendOtp").disabled = false, 60000 * !$("otp").hidden);
+};
+$("verify").onclick = () => authStep(() => db.auth.verifyOtp({ email: $("email").value.trim(), token: $("otp").value.trim(), type: "email" }), "Signed in.");
+$("guest").onclick = () => $("auth").close();
+$("login").onclick = async () => {
+  if (!user) return $("auth").showModal();
+  const { error } = await db.auth.signOut({ scope: "local" });
+  if (error) warn("Log out failed. Please try again.");
+};
+
 $("mic").onclick = () => {
   const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!Recognition) return alert("Voice typing is not supported in this browser.");
+  if (!Recognition) return warn("Voice typing is not supported in this browser.");
   const rec = new Recognition();
   rec.lang = $("lang").value;
   rec.onresult = e => $("input").value += e.results[0][0].transcript + " ";
-  rec.onend = () => $("mic").textContent = "🎤 Speak";
-  rec.onerror = e => alert("Voice error: " + e.error);
+  rec.onend = () => $("mic").textContent = "Speak";
+  rec.onerror = e => warn("Voice error: " + e.error);
   $("mic").textContent = "Listening…";
   rec.start();
 };
-
 $("attach").onclick = () => $("file").click();
-$("file").onchange = () => $("files").textContent = [...$("file").files].map(f => f.name).join(", ");
-$("send").onclick = send;
-$("input").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(); } };
-$("new").onclick = () => { newChat(); $("side").classList.remove("open"); };
-$("search").oninput = draw;
+$("file").onchange = () => warn([...$("file").files].map(f => f.name).join(", "));
+$("send").onclick = () => controller ? controller.abort() : send();
+$("input").onkeydown = e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(); } };
+$("new").onclick = () => { $("side").classList.remove("open"); newChat(); };
+$("search").oninput = drawList;
 $("menu").onclick = e => { e.stopPropagation(); $("side").classList.toggle("open"); };
 document.querySelector("main").onclick = () => $("side").classList.remove("open");
+
 newChat();
+(async () => {
+  const problem = new URLSearchParams(location.hash.slice(1) || location.search).get("error_description");
+  try {
+    const cfg = { url: "https://smajqwwuhebbxgzmozrf.supabase.co", key: "sb_publishable_2YDQSD2S0BFe4zYURn2vwQ_N5T6z1_l" };
+    if (cfg.url && cfg.key && window.supabase) {
+      db = window.supabase.createClient(cfg.url, cfg.key);
+      // Deferred: calling Supabase inside this callback can deadlock the client
+      db.auth.onAuthStateChange((_, session) => setTimeout(() => setUser(session && session.user), 0));
+      const { data } = await db.auth.getSession();
+      if (!data.session) $("auth").showModal();
+    }
+  } catch (e) { warn("Sign-in is unavailable. You can still chat as a guest."); }
+  if (problem) { $("note").textContent = problem; history.replaceState(null, "", location.pathname); if (!$("auth").open) $("auth").showModal(); }
+})();
 </script>
 </body>
 </html>
