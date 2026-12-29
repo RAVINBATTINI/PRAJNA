@@ -48,6 +48,10 @@ dialog button,dialog input{width:100%;margin-top:10px;padding:10px;font-size:16p
   aside.open{transform:none}#menu{display:block}.item .act{opacity:1}
 }
 </style>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#0c0c0c">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
 </head>
 <body>
 <aside id="side">
@@ -67,7 +71,8 @@ dialog button,dialog input{width:100%;margin-top:10px;padding:10px;font-size:16p
 <main>
   <header>
     <button id="menu" aria-label="Menu">☰</button>
-    <span class="brand">PRAJNA AI</span>
+    <img src="/icon-192.png" alt="" width="32" height="32" style="border-radius:8px;flex:none">
+    <span class="brand" style="font-size:19px;letter-spacing:.06em;white-space:nowrap">PRAJNA AI</span>
     <select id="mode" aria-label="Mode"><option>Summary</option><option>Deep analysis</option></select>
   </header>
   <div id="banner">You're using PRAJNA as a guest. Your conversation history won't be permanently saved.</div>
@@ -82,6 +87,7 @@ dialog button,dialog input{width:100%;margin-top:10px;padding:10px;font-size:16p
   </div>
 </main>
 <dialog id="auth">
+  <img src="/icon-192.png" alt="" width="64" height="64" style="border-radius:14px;display:block;margin:0 auto 10px">
   <div class="brand">PRAJNA AI</div>
   <button id="google" class="primary">Continue with Google</button>
   <input id="email" type="email" placeholder="Email address" autocomplete="email">
@@ -394,5 +400,6 @@ newChat();
   if (problem) { $("note").textContent = problem; history.replaceState(null, "", location.pathname); if (!$("auth").open) $("auth").showModal(); }
 })();
 </script>
+<script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js");</script>
 </body>
 </html>
